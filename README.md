@@ -1,38 +1,55 @@
-# einladen
+# Einladen 💌
 
-This template should help get you started developing with Vue 3 in Vite.
+Персональное приглашение на свидание на Vue 3 + Vite.
 
-## Recommended IDE Setup
+## Запуск
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Требуется Node.js 22.18+ (или 24.12+).
 
 ```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
+npm ci
 npm run dev
 ```
 
-### Compile and Minify for Production
-
 ```sh
 npm run build
+npm run preview
 ```
+
+## Настройка
+
+Все публичные настройки находятся в `src/config.js`:
+
+- `language`: `ru` — русский, `uk` — украинский. По умолчанию русский; неизвестный язык использует русский перевод.
+- `recipientName`: имя получательницы; пустая строка скрывает имя.
+- `music.enabled`, `music.url`, `music.start`, `music.end`: музыка и границы фрагмента в секундах. Поддерживаются HTTPS-ссылки YouTube / YouTube Music, youtu.be, embed и shorts. Воспроизведение начинается по нажатию, доступна кнопка выключения на каждом экране. Некоторые видео запрещают встраивание; браузер также может ограничить воспроизведение.
+- `plans`: доступные идеи и их порядок. Идентификаторы: `coffee`, `dinner`, `cinema`, `walk`, `surprise`; оставьте минимум один.
+- `secretNote.enabled`: показывать ли секретную записку. В `secretNote.text.ru` и `.uk` можно написать личное сообщение. Пустая строка использует текст из перевода.
+- `effects.petals`, `effects.hearts`: лепестки и сердечки. При системной настройке уменьшения движения анимации отключаются.
+- `location`: место встречи для календаря.
+- `dateDurationMinutes`: длительность встречи в календаре.
+- `responseEndpoint`: URL серверного обработчика ответа. Пустая строка включает локальный режим: сайт показывает итог и позволяет скачать `.ics`, но не отправляет уведомления.
+
+После изменения конфигурации или переводов пересоберите сайт перед публикацией.
+
+## Переводы
+
+`src/locales/ru.json` и `src/locales/uk.json` содержат весь текст активного интерфейса, включая описания планов и ошибки. `src/locales/index.js` выбирает перевод из конфига. Язык также устанавливается в атрибуте HTML и заголовке вкладки. Старые компоненты `src/components/App_Old*.vue` — неиспользуемые архивы, приложение их не подключает.
+
+## Отправка ответа
+
+Укажите в `responseEndpoint` адрес своего сервера. Клиент отправляет POST с JSON:
+
+```json
+{
+  "date": "2026-12-01",
+  "time": "19:00",
+  "plan": "coffee",
+  "planLabel": "☕ Кофе и прогулка",
+  "language": "ru"
+}
+```
+
+Сервер должен проверить данные и доставить уведомление, затем вернуть успешный HTTP-статус. При ошибке посетительница увидит сообщение и сможет повторить попытку. Для другого домена сервер должен настроить CORS.
+
+Telegram-токен и chat ID храните на сервере, например в переменных окружения. Секреты в `src/config.js` и Vite-переменных `VITE_*` попадают в браузер. Ранее записанный в компоненте токен удалён из активного кода; его следует перевыпустить через BotFather, поскольку он остаётся в истории Git.
